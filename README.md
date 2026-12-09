@@ -28,7 +28,7 @@ Elige tu género favorito (¡incluyendo **Romance** 💕!), filtra por puntuaci�
 - 🎡 **Ruleta SVG animada:** Giro fluido con desaceleración suave y compatibilidad con `prefers-reduced-motion`.
 - 🎭 **9 categorías listas para girar:** Acción, Aventura, Comedia, Fantasía, Misterio, Slice of Life, Ciencia Ficción, **Romance** y Sorpresa.
 - ⭐ **Filtro de calidad:** Elige desde *Cualquier puntuación* hasta *+8.5 Obra maestra*.
-- 🌸 **Datos reales al instante:** Conectado a **AniList GraphQL API** (con enlaces directos a **MyAnimeList**) y respaldo automático con **Kitsu API**, sin necesitar API Keys ni servidores.
+- 🌸 **Datos reales al instante:** Conectado a **AniList GraphQL API** (con enlaces directos a **MyAnimeList**), sin necesitar API Keys ni servidores.
 - 📝 **Ficha completa del anime:** Portada en alta calidad, título en inglés/romaji y japonés, puntuación, episodios, estado de emisión, etiquetas de género y sinopsis expandible.
 - 💾 **Memoria local ("Ya lo vi"):** Guarda tus series vistas en `localStorage` para excluirlas de futuros giros y reinicia el historial cuando quieras con confirmación segura.
 - 🌙 **Modo oscuro elegante:** Diseño responsivo pensado para verse precioso tanto en escritorio como en tu teléfono.
@@ -47,8 +47,17 @@ Elige tu género favorito (¡incluyendo **Romance** 💕!), filtra por puntuaci�
 ├── js/
 │   └── app.js          # Lógica de ruleta, filtros SFW, APIs y LocalStorage
 ├── index.html          # Estructura semántica principal
+├── social-preview.png  # Imagen de vista previa para redes sociales (1280×640)
+├── favicon.svg         # Icono del sitio
+├── LICENSE             # Licencia MIT
 └── README.md           # Documentación del proyecto
 ```
+
+---
+
+## 📄 Licencia
+
+Este proyecto usa la licencia **MIT** (ver `LICENSE`). Puedes usarlo, modificarlo y publicarlo, siempre que mantengas el aviso de copyright. Si publicas una página con estos archivos, deja además un enlace visible al sitio original de AniRuleta, como pide la página Bitácora.
 
 ---
 

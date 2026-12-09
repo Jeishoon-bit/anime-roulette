@@ -1382,7 +1382,7 @@
     ctx.fill();
 
     ctx.fillStyle = '#F4F6FB';
-    ctx.font = '700 28px Outfit, sans-serif';
+    ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
     ctx.fillText('AniRuleta', 152, 133);
 
     ctx.fillStyle = '#FF6B86';
@@ -1489,7 +1489,7 @@
       ctx.fillStyle = fallbackGrad;
       ctx.fillRect(posterX, posterY, posterW, posterH);
       ctx.fillStyle = '#F4F6FB';
-      ctx.font = '700 28px Outfit, sans-serif';
+      ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
       ctx.textAlign = 'center';
       const fallbackLines = wrapTextLines(ctx, primaryTitle, posterW - 48, 4);
       fallbackLines.forEach((line, idx) => {
@@ -1525,7 +1525,7 @@
 
     cursorY += 58;
     ctx.fillStyle = '#F4F6FB';
-    ctx.font = '700 46px Outfit, sans-serif';
+    ctx.font = '700 46px "Bricolage Grotesque", sans-serif';
     const titleLines = wrapTextLines(ctx, primaryTitle, W - 220, 2);
     titleLines.forEach((line) => {
       ctx.fillText(line, 110, cursorY);
