@@ -10,18 +10,19 @@
   const ANILIST_PER_PAGE = 40;
   const POZO_MIN_MEMBERS = 500;
   const POZO_MAX_MEMBERS = 10000;
-  const TONOS_SAKURA = ['#F48FB1', '#F06292', '#F8BBD0', '#EC4899'];
+  const TONOS_SAKURA = ['#D89A5C', '#C88A4A', '#F3DFBC', '#A3632F'];
 
+  // Ritmo de tres tonos dentro de la paleta: café, caramelo y crema
   const WHEEL_SEGMENTS = [
-    { label: 'Acción', color: '#E12D53', genre: 'Action' },
-    { label: 'Aventura', color: '#B45309', genre: 'Adventure' },
-    { label: 'Comedia', color: '#15803D', genre: 'Comedy' },
-    { label: 'Fantasía', color: '#6D28D9', genre: 'Fantasy' },
-    { label: 'Misterio', color: '#0369A1', genre: 'Mystery' },
-    { label: 'Slice of Life', color: '#BE185D', genre: 'Slice of Life' },
-    { label: 'Sci-Fi', color: '#3730A3', genre: 'Sci-Fi' },
-    { label: 'Romance', color: '#9D174D', genre: 'Romance' },
-    { label: 'Sorpresa', color: '#C2410C', genre: '' },
+    { label: 'Acción', color: '#442D1D', text: '#FCECCF', genre: 'Action' },
+    { label: 'Aventura', color: '#C88A4A', text: '#33210F', genre: 'Adventure' },
+    { label: 'Comedia', color: '#F3DFBC', text: '#442D1D', genre: 'Comedy' },
+    { label: 'Fantasía', color: '#5F4229', text: '#FCECCF', genre: 'Fantasy' },
+    { label: 'Misterio', color: '#A3632F', text: '#FCECCF', genre: 'Mystery' },
+    { label: 'Slice of Life', color: '#FCECCF', text: '#442D1D', genre: 'Slice of Life' },
+    { label: 'Sci-Fi', color: '#33210F', text: '#FCECCF', genre: 'Sci-Fi' },
+    { label: 'Romance', color: '#D89A5C', text: '#33210F', genre: 'Romance' },
+    { label: 'Sorpresa', color: '#8A4A22', text: '#FCECCF', genre: '' },
   ];
 
   const EXPLICIT_GENRES = new Set(['hentai', 'ecchi', 'erotica']);
@@ -214,6 +215,16 @@
     };
   }
 
+  // Mezcla dos colores hex para atenuar segmentos sin salir de la paleta
+  function mezclarColor(hexA, hexB, pesoB) {
+    const canal = (hex, i) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+    const hexMezcla = [0, 1, 2]
+      .map((i) => Math.round(canal(hexA, i) * (1 - pesoB) + canal(hexB, i) * pesoB))
+      .map((v) => v.toString(16).padStart(2, '0'))
+      .join('');
+    return `#${hexMezcla}`;
+  }
+
   function describeArcWedge(cx, cy, outerR, innerR, startAngle, endAngle) {
     const startOuter = polarToCartesian(cx, cy, outerR, endAngle);
     const endOuter = polarToCartesian(cx, cy, outerR, startAngle);
@@ -233,7 +244,7 @@
   function renderWheel() {
     const segmentAngle = 360 / WHEEL_SEGMENTS.length;
     const parts = [
-      '<circle cx="160" cy="160" r="150" fill="#FFFDF8" stroke="#1C1B18" stroke-width="3" />',
+      '<circle cx="160" cy="160" r="150" fill="#FFF8EC" stroke="#442D1D" stroke-width="3" />',
     ];
 
     WHEEL_SEGMENTS.forEach((seg, index) => {
@@ -242,22 +253,22 @@
       const mid = start + segmentAngle / 2;
       const pos = polarToCartesian(160, 160, 101, mid);
       const isHighlighted = state.genre === '' || state.genre === seg.genre;
-      const fillOpacity = isHighlighted ? '0.96' : '0.34';
-      const labelColor = isHighlighted ? '#FFFFFF' : '#1C1B18';
+      const fillColor = isHighlighted ? seg.color : mezclarColor(seg.color, '#FFF8EC', 0.68);
+      const labelColor = isHighlighted ? seg.text : '#8A7358';
 
       parts.push(
-        `<path class="wheel-segment" data-segment-index="${index}" d="${describeArcWedge(160, 160, 146, 48, start, end)}" fill="${seg.color}" fill-opacity="${fillOpacity}" stroke="#1C1B18" stroke-width="2.2" />`
+        `<path class="wheel-segment" data-segment-index="${index}" d="${describeArcWedge(160, 160, 146, 48, start, end)}" fill="${fillColor}" stroke="#442D1D" stroke-width="2.2" />`
       );
       parts.push(
-        `<path d="${describeArcWedge(160, 160, 146, 138, start, end)}" fill="${seg.color}" fill-opacity="0.96" stroke="#1C1B18" stroke-width="1.5" />`
+        `<path d="${describeArcWedge(160, 160, 146, 138, start, end)}" fill="${fillColor}" stroke="#442D1D" stroke-width="1.5" />`
       );
       parts.push(
-        `<text x="${pos.x}" y="${pos.y}" fill="${labelColor}" font-size="11.2" font-weight="700" letter-spacing="0.02em" font-family="Bricolage Grotesque, sans-serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid + 90}, ${pos.x}, ${pos.y})">${seg.label}</text>`
+        `<text x="${pos.x}" y="${pos.y}" fill="${labelColor}" font-size="11.2" font-weight="700" letter-spacing="0.02em" font-family="Fraunces, Georgia, serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid + 90}, ${pos.x}, ${pos.y})">${seg.label}</text>`
       );
     });
 
     parts.push('<g id="winner-glow-layer" class="winner-glow-overlay" aria-hidden="true"></g>');
-    parts.push('<circle cx="160" cy="160" r="50" fill="#FFFDF8" stroke="#1C1B18" stroke-width="2.5" />');
+    parts.push('<circle cx="160" cy="160" r="50" fill="#FFF8EC" stroke="#442D1D" stroke-width="2.5" />');
     rouletteSvg.innerHTML = parts.join('');
   }
 
@@ -957,9 +968,9 @@
     const wedgePath = describeArcWedge(160, 160, 146, 48, start, end);
 
     glowLayer.innerHTML = [
-      `<path d="${wedgePath}" fill="none" stroke="#F59E0B" stroke-width="7" stroke-linejoin="round" />`,
-      `<path d="${wedgePath}" fill="#FDE68A" fill-opacity="0.45" stroke="#1C1B18" stroke-width="2.5" stroke-linejoin="round" />`,
-      `<text x="${pos.x}" y="${pos.y}" fill="#1C1B18" font-size="11" font-weight="800" font-family="Bricolage Grotesque, sans-serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid + 90}, ${pos.x}, ${pos.y})">${seg.label}</text>`,
+      `<path d="${wedgePath}" fill="none" stroke="#C88A4A" stroke-width="7" stroke-linejoin="round" />`,
+      `<path d="${wedgePath}" fill="#F2D8AF" fill-opacity="0.55" stroke="#442D1D" stroke-width="2.5" stroke-linejoin="round" />`,
+      `<text x="${pos.x}" y="${pos.y}" fill="#442D1D" font-size="11" font-weight="800" font-family="Fraunces, Georgia, serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid + 90}, ${pos.x}, ${pos.y})">${seg.label}</text>`,
     ].join('');
   }
 
@@ -1342,50 +1353,50 @@
       throw new Error('No se pudo inicializar el lienzo de imagen.');
     }
 
-    ctx.fillStyle = '#090B10';
+    ctx.fillStyle = '#FCECCF';
     ctx.fillRect(0, 0, W, H);
 
     const topGlow = ctx.createRadialGradient(180, 120, 40, 180, 120, 620);
-    topGlow.addColorStop(0, 'rgba(255, 77, 109, 0.22)');
-    topGlow.addColorStop(1, 'rgba(255, 77, 109, 0)');
+    topGlow.addColorStop(0, 'rgba(68, 45, 29, 0.14)');
+    topGlow.addColorStop(1, 'rgba(68, 45, 29, 0)');
     ctx.fillStyle = topGlow;
     ctx.fillRect(0, 0, W, H);
 
     const bottomGlow = ctx.createRadialGradient(900, 1180, 30, 900, 1180, 560);
-    bottomGlow.addColorStop(0, 'rgba(248, 200, 216, 0.14)');
-    bottomGlow.addColorStop(1, 'rgba(248, 200, 216, 0)');
+    bottomGlow.addColorStop(0, 'rgba(163, 99, 47, 0.14)');
+    bottomGlow.addColorStop(1, 'rgba(163, 99, 47, 0)');
     ctx.fillStyle = bottomGlow;
     ctx.fillRect(0, 0, W, H);
 
-    drawSakuraAccent(ctx, 940, 155, 14, 28, '#F8C8D8', 0.45);
-    drawSakuraAccent(ctx, 985, 220, 10, -20, '#F4B8CC', 0.35);
-    drawSakuraAccent(ctx, 130, 1170, 12, 42, '#FAD6E3', 0.3);
-    drawSakuraAccent(ctx, 960, 1140, 15, -35, '#F8C8D8', 0.38);
+    drawSakuraAccent(ctx, 940, 155, 14, 28, '#A3632F', 0.45);
+    drawSakuraAccent(ctx, 985, 220, 10, -20, '#B4703B', 0.35);
+    drawSakuraAccent(ctx, 130, 1170, 12, 42, '#E8C08A', 0.3);
+    drawSakuraAccent(ctx, 960, 1140, 15, -35, '#A3632F', 0.38);
 
     ctx.save();
     drawRoundedRect(ctx, 56, 56, W - 112, H - 112, 34);
-    ctx.fillStyle = '#121620';
+    ctx.fillStyle = '#FFF8EC';
     ctx.fill();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+    ctx.strokeStyle = 'rgba(68, 45, 29, 0.14)';
     ctx.stroke();
     ctx.restore();
 
     ctx.save();
-    ctx.fillStyle = '#FF4D6D';
+    ctx.fillStyle = '#442D1D';
     ctx.beginPath();
     ctx.arc(124, 124, 14, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#121620';
+    ctx.fillStyle = '#FFF8EC';
     ctx.beginPath();
     ctx.arc(124, 124, 5.5, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#F4F6FB';
-    ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
-    ctx.fillText('AniRuleta', 152, 133);
+    ctx.fillStyle = '#442D1D';
+    ctx.font = '700 30px "Fraunces", Georgia, serif';
+    ctx.fillText('AniRuleta', 152, 135);
 
-    ctx.fillStyle = '#FF6B86';
+    ctx.fillStyle = '#A3632F';
     ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
     ctx.fillText('MI DESTINO DE ANIME HOY', 110, 174);
 
@@ -1393,12 +1404,12 @@
     ctx.font = '600 17px "JetBrains Mono", monospace';
     const badgeW = ctx.measureText(badgeText).width + 32;
     drawRoundedRect(ctx, W - 110 - badgeW, 108, badgeW, 38, 10);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.fillStyle = 'rgba(68, 45, 29, 0.06)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.strokeStyle = 'rgba(68, 45, 29, 0.16)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    ctx.fillStyle = '#CBD5E1';
+    ctx.fillStyle = '#6D5238';
     ctx.fillText(badgeText, W - 110 - badgeW + 16, 133);
     ctx.restore();
 
@@ -1411,7 +1422,7 @@
     ctx.save();
     drawRoundedRect(ctx, showcaseX, showcaseY, showcaseW, showcaseH, 26);
     ctx.clip();
-    ctx.fillStyle = '#0B0E14';
+    ctx.fillStyle = '#F6E0B8';
     ctx.fillRect(showcaseX, showcaseY, showcaseW, showcaseH);
 
     if (posterImg) {
@@ -1433,8 +1444,8 @@
       ctx.restore();
 
       const vignette = ctx.createLinearGradient(0, showcaseY, 0, showcaseY + showcaseH);
-      vignette.addColorStop(0, 'rgba(9, 11, 16, 0.35)');
-      vignette.addColorStop(1, 'rgba(9, 11, 16, 0.78)');
+      vignette.addColorStop(0, 'rgba(68, 45, 29, 0.30)');
+      vignette.addColorStop(1, 'rgba(68, 45, 29, 0.62)');
       ctx.fillStyle = vignette;
       ctx.fillRect(showcaseX, showcaseY, showcaseW, showcaseH);
     }
@@ -1442,7 +1453,7 @@
 
     ctx.save();
     drawRoundedRect(ctx, showcaseX, showcaseY, showcaseW, showcaseH, 26);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.strokeStyle = 'rgba(68, 45, 29, 0.16)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.restore();
@@ -1453,11 +1464,11 @@
     const posterY = showcaseY + (showcaseH - posterH) / 2;
 
     ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+    ctx.shadowColor = 'rgba(68, 45, 29, 0.35)';
     ctx.shadowBlur = 32;
     ctx.shadowOffsetY = 16;
     drawRoundedRect(ctx, posterX, posterY, posterW, posterH, 20);
-    ctx.fillStyle = '#0E121B';
+    ctx.fillStyle = '#F3DFBC';
     ctx.fill();
     ctx.restore();
 
@@ -1484,12 +1495,12 @@
         posterX + posterW,
         posterY + posterH
       );
-      fallbackGrad.addColorStop(0, '#1B2233');
-      fallbackGrad.addColorStop(1, '#0F131D');
+      fallbackGrad.addColorStop(0, '#F3DFBC');
+      fallbackGrad.addColorStop(1, '#E7C89B');
       ctx.fillStyle = fallbackGrad;
       ctx.fillRect(posterX, posterY, posterW, posterH);
-      ctx.fillStyle = '#F4F6FB';
-      ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
+      ctx.fillStyle = '#442D1D';
+      ctx.font = '700 28px "Fraunces", Georgia, serif';
       ctx.textAlign = 'center';
       const fallbackLines = wrapTextLines(ctx, primaryTitle, posterW - 48, 4);
       fallbackLines.forEach((line, idx) => {
@@ -1501,7 +1512,7 @@
 
     ctx.save();
     drawRoundedRect(ctx, posterX, posterY, posterW, posterH, 20);
-    ctx.strokeStyle = 'rgba(255, 215, 130, 0.45)';
+    ctx.strokeStyle = 'rgba(68, 45, 29, 0.45)';
     ctx.lineWidth = 2.5;
     ctx.stroke();
     ctx.restore();
@@ -1515,17 +1526,17 @@
 
     ctx.font = '700 24px "JetBrains Mono", monospace';
     const scoreText = `★ ${anime.score ? anime.score.toFixed(2) : 'N/D'}`;
-    ctx.fillStyle = '#FBBF24';
+    ctx.fillStyle = '#A3632F';
     ctx.fillText(scoreText, 110, cursorY);
 
     const scoreWidth = ctx.measureText(scoreText).width;
     ctx.font = '500 23px "Plus Jakarta Sans", sans-serif';
-    ctx.fillStyle = '#94A3B8';
+    ctx.fillStyle = '#6D5238';
     ctx.fillText(`  ·  ${metaParts.join('  ·  ')}`, 110 + scoreWidth, cursorY);
 
     cursorY += 58;
-    ctx.fillStyle = '#F4F6FB';
-    ctx.font = '700 46px "Bricolage Grotesque", sans-serif';
+    ctx.fillStyle = '#442D1D';
+    ctx.font = '700 46px "Fraunces", Georgia, serif';
     const titleLines = wrapTextLines(ctx, primaryTitle, W - 220, 2);
     titleLines.forEach((line) => {
       ctx.fillText(line, 110, cursorY);
@@ -1536,7 +1547,7 @@
       anime.titleEnglish && anime.titleEnglish !== anime.title ? anime.title : null;
     const subtitle = [secondaryTitle, anime.titleJapanese].filter(Boolean).join(' · ');
     if (subtitle) {
-      ctx.fillStyle = '#94A3B8';
+      ctx.fillStyle = '#6D5238';
       ctx.font = '500 23px "Plus Jakarta Sans", sans-serif';
       const subLines = wrapTextLines(ctx, subtitle, W - 220, 1);
       ctx.fillText(subLines[0], 110, cursorY);
@@ -1557,36 +1568,36 @@
         if (tagX + pillW > W - 110) break;
 
         drawRoundedRect(ctx, tagX, tagY, pillW, 42, 10);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.fillStyle = 'rgba(68, 45, 29, 0.05)';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.strokeStyle = 'rgba(68, 45, 29, 0.16)';
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        ctx.fillStyle = '#E2E8F0';
+        ctx.fillStyle = '#5F4229';
         ctx.fillText(genre, tagX + 17, tagY + 28);
         tagX += pillW + 12;
       }
     }
 
-    ctx.fillStyle = '#F8C8D8';
+    ctx.fillStyle = '#A3632F';
     ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
     ctx.fillText('«La ruleta ha hablado. Hoy toca ver este anime.»', 110, 1172);
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.strokeStyle = 'rgba(68, 45, 29, 0.16)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(110, 1204);
     ctx.lineTo(W - 110, 1204);
     ctx.stroke();
 
-    ctx.fillStyle = '#94A3B8';
+    ctx.fillStyle = '#6D5238';
     ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
     ctx.fillText('Descubre el tuyo en AniRuleta', 110, 1246);
 
     ctx.save();
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#CBD5E1';
+    ctx.fillStyle = '#6D5238';
     ctx.font = '500 19px "JetBrains Mono", monospace';
     const sourceLabel = anime.malId
       ? `myanimelist.net/anime/${anime.malId}`
