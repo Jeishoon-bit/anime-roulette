@@ -39,7 +39,7 @@
     { label: 'Comedia', color: '#F3DFBC', text: '#442D1D', genre: 'Comedy' },
     { label: 'Fantasía', color: '#5F4229', text: '#FCECCF', genre: 'Fantasy' },
     { label: 'Misterio', color: '#A3632F', text: '#FCECCF', genre: 'Mystery' },
-    { label: 'Slice of Life', color: '#FCECCF', text: '#442D1D', genre: 'Slice of Life' },
+    { label: 'Cotidiano', color: '#FCECCF', text: '#442D1D', genre: 'Slice of Life' },
     { label: 'Sci-Fi', color: '#33210F', text: '#FCECCF', genre: 'Sci-Fi' },
     { label: 'Romance', color: '#D89A5C', text: '#33210F', genre: 'Romance' },
     { label: 'Sorpresa', color: '#8A4A22', text: '#FCECCF', genre: '' },
@@ -298,8 +298,8 @@
       const start = index * segmentAngle;
       const end = start + segmentAngle;
       const mid = start + segmentAngle / 2;
-      const pos = polarToCartesian(160, 160, 101, mid);
-      // En la mitad izquierda la etiqueta se invierte para que siempre se lea
+      const pos = polarToCartesian(160, 160, 98, mid);
+      // Etiqueta radial: se lee desde el borde hacia el centro
       const labelRotation = mid > 90 && mid < 270 ? mid - 90 : mid + 90;
       const isHighlighted = state.genre === '' || state.genre === seg.genre;
       const fillColor = isHighlighted ? seg.color : mezclarColor(seg.color, '#FFF8EC', 0.68);
@@ -312,7 +312,7 @@
         `<path d="${describeArcWedge(160, 160, 146, 138, start, end)}" fill="${fillColor}" stroke="#442D1D" stroke-width="1.5" />`
       );
       parts.push(
-        `<text x="${pos.x}" y="${pos.y}" fill="${labelColor}" font-size="11.2" font-weight="700" letter-spacing="0.02em" font-family="Fraunces, Georgia, serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${labelRotation}, ${pos.x}, ${pos.y})">${seg.label}</text>`
+        `<text x="${pos.x}" y="${pos.y}" fill="${labelColor}" font-size="12.6" font-weight="700" letter-spacing="0.01em" font-family="Fraunces, Georgia, serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${labelRotation}, ${pos.x}, ${pos.y})">${seg.label}</text>`
       );
     });
 
@@ -943,14 +943,14 @@
     const start = indiceGanador * segmentAngle;
     const end = start + segmentAngle;
     const mid = start + segmentAngle / 2;
-    const pos = polarToCartesian(160, 160, 102, mid);
+    const pos = polarToCartesian(160, 160, 98, mid);
     const wedgePath = describeArcWedge(160, 160, 146, 48, start, end);
     const labelRotation = mid > 90 && mid < 270 ? mid - 90 : mid + 90;
 
     glowLayer.innerHTML = [
       `<path d="${wedgePath}" fill="none" stroke="#C88A4A" stroke-width="7" stroke-linejoin="round" />`,
       `<path d="${wedgePath}" fill="#F2D8AF" fill-opacity="0.55" stroke="#442D1D" stroke-width="2.5" stroke-linejoin="round" />`,
-      `<text x="${pos.x}" y="${pos.y}" fill="#442D1D" font-size="11" font-weight="800" font-family="Fraunces, Georgia, serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${labelRotation}, ${pos.x}, ${pos.y})">${seg.label}</text>`,
+      `<text x="${pos.x}" y="${pos.y}" fill="#442D1D" font-size="12.6" font-weight="800" font-family="Fraunces, Georgia, serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${labelRotation}, ${pos.x}, ${pos.y})">${seg.label}</text>`,
     ].join('');
   }
 
