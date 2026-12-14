@@ -78,9 +78,6 @@
           <a href="#bitacora" data-page-link="bitacora">Bitácora</a>
         </nav>
 
-        <button type="button" id="header-spin-btn" class="btn btn-primary btn-sm">
-          Girar ruleta
-        </button>
       </div>
 
       <nav class="mobile-page-tabs" aria-label="Páginas en móvil">
@@ -103,10 +100,9 @@
       <!-- PÁGINA 1: RULETA Y RESULTADO -->
       <section id="page-ruleta" class="page-view" aria-labelledby="titulo-ruleta">
         <div class="hero-intro">
-          <p class="eyebrow">Ruleta indie · 100% SFW</p>
-          <h1 id="titulo-ruleta">Ruleta de Recomendaciones de Anime</h1>
+          <h1 id="titulo-ruleta">Ruleta de recomendaciones de anime</h1>
           <p class="hero-subtitle">
-            Elige tus reglas en Filtros o gira directo. En segundos tienes una serie nueva.
+            Un giro y tienes tu próxima serie.
           </p>
 
           <a
@@ -142,8 +138,7 @@
         </div>
 
         <div class="workspace-grid" aria-label="Ruleta y ficha de resultado">
-          <aside class="panel controls-panel">
-            <div class="wheel-stage">
+          <div class="wheel-stage">
               <div class="wheel-pointer" aria-hidden="true">
                 <span class="pointer-dot"></span>
                 <svg
@@ -182,30 +177,9 @@
                   <span id="wheel-hub-text" class="wheel-hub-text">Girar</span>
                 </button>
               </div>
-            </div>
-          </aside>
+          </div>
 
           <section id="resultado" class="result-stage" aria-live="polite">
-            <div id="state-idle" class="panel state-box">
-              <div class="state-icon" aria-hidden="true">✦</div>
-              <h2>Listo para tu próxima serie</h2>
-              <p>
-                Gira la ruleta para revelar un anime al azar o pasa por la página de Filtros para elegir género, nota mínima y modo Pozo Olvidado.
-              </p>
-              <div class="state-actions">
-                <button type="button" id="empty-spin-btn" class="btn btn-primary">
-                  Girar por primera vez
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-secondary"
-                  data-page-link="filtros"
-                >
-                  Configurar filtros
-                </button>
-              </div>
-            </div>
-
             <div id="state-loading" class="panel state-box is-hidden">
               <div class="spinner" aria-hidden="true"></div>
               <h2>Consultando catálogo de anime…</h2>
@@ -226,7 +200,7 @@
               </div>
             </div>
 
-            <article id="anime-card" class="panel anime-card is-hidden">
+            <article id="anime-card" class="panel anime-card is-hidden" aria-label="Ficha de ejemplo">
               <div class="anime-poster-col">
                 <div class="anime-poster-frame">
                   <img
@@ -244,6 +218,7 @@
               <div class="anime-info-col">
                 <div class="anime-header">
                   <div class="anime-meta-line">
+                    <span id="anime-example-badge" class="example-badge">Ejemplo</span>
                     <span id="anime-score" class="meta-score">★ 0.00</span>
                     <span aria-hidden="true">·</span>
                     <span id="anime-episodes">0 episodios</span>

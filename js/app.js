@@ -10,7 +10,27 @@
   const ANILIST_PER_PAGE = 40;
   const POZO_MIN_MEMBERS = 500;
   const POZO_MAX_MEMBERS = 10000;
-  const TONOS_SAKURA = ['#D89A5C', '#C88A4A', '#F3DFBC', '#A3632F'];
+
+  // Ficha de muestra que se ve al entrar, antes del primer giro
+  const EXAMPLE_ANIME = {
+    id: 154587,
+    malId: 52991,
+    url: 'https://myanimelist.net/anime/52991',
+    title: 'Sousou no Frieren',
+    titleEnglish: 'Frieren: Beyond Journey’s End',
+    titleJapanese: '葬送のフリーレン',
+    imageUrl: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx154587-qQTzQnEJJ3oB.jpg',
+    score: 9,
+    popularity: 507746,
+    fromPozo: false,
+    episodes: 28,
+    status: 'FINISHED',
+    year: 2023,
+    genres: ['Adventure', 'Drama', 'Fantasy'],
+    synopsis:
+      'Frieren y sus compañeros vencen al Rey Demonio. Décadas después, la elfa emprende un viaje nuevo para entender a las personas que la rodean.',
+    esEjemplo: true,
+  };
 
   // Ritmo de tres tonos dentro de la paleta: café, caramelo y crema
   const WHEEL_SEGMENTS = [
@@ -68,7 +88,6 @@
     rotation: 0,
     animationFrameId: null,
     revealTimers: [],
-    activePetals: [],
     isSpinning: false,
     currentAnime: null,
     lastShownId: null,
@@ -87,15 +106,12 @@
   const gotoFiltersBtn = document.getElementById('goto-filters-btn');
   const resetFiltersPageBtn = document.getElementById('reset-filters-page-btn');
   const spinFromFiltersBtn = document.getElementById('spin-from-filters-btn');
-  const headerSpinBtn = document.getElementById('header-spin-btn');
   const wheelHubBtn = document.getElementById('wheel-hub-btn');
   const wheelHubText = document.getElementById('wheel-hub-text');
-  const emptySpinBtn = document.getElementById('empty-spin-btn');
   const retrySpinBtn = document.getElementById('retry-spin-btn');
   const clearFiltersBtn = document.getElementById('clear-filters-btn');
   const nextSpinBtn = document.getElementById('next-spin-btn');
 
-  const stateIdle = document.getElementById('state-idle');
   const stateLoading = document.getElementById('state-loading');
   const stateError = document.getElementById('state-error');
   const animeCard = document.getElementById('anime-card');
@@ -106,6 +122,7 @@
   const posterFallback = document.getElementById('poster-fallback');
   const posterFallbackTitle = document.getElementById('poster-fallback-title');
   const animeScore = document.getElementById('anime-score');
+  const animeExampleBadge = document.getElementById('anime-example-badge');
   const pozoPopularityNote = document.getElementById('pozo-popularity-note');
   const animeEpisodes = document.getElementById('anime-episodes');
   const animeStatus = document.getElementById('anime-status');
@@ -328,7 +345,6 @@
   }
 
   function showStage(stageName) {
-    stateIdle.classList.toggle('is-hidden', stageName !== 'idle');
     stateLoading.classList.toggle('is-hidden', stageName !== 'loading');
     stateError.classList.toggle('is-hidden', stageName !== 'error');
     animeCard.classList.toggle('is-hidden', stageName !== 'result');
@@ -337,9 +353,7 @@
   function setSpinningUI(spinning) {
     state.isSpinning = spinning;
     [
-      headerSpinBtn,
       wheelHubBtn,
-      emptySpinBtn,
       retrySpinBtn,
       nextSpinBtn,
       shareCardBtn,
@@ -354,7 +368,6 @@
     genreButtonsContainer.querySelectorAll('button').forEach((btn) => {
       btn.disabled = spinning;
     });
-    headerSpinBtn.textContent = spinning ? 'Girando…' : 'Girar ruleta';
     wheelHubText.textContent = spinning ? 'Girando' : 'Girar';
   }
 
@@ -637,9 +650,9 @@
     }
   }
 
-  function renderAnimeCard(anime) {
+  function renderAnimeCard(anime, opciones = {}) {
     state.currentAnime = anime;
-    state.lastShownId = anime.id;
+    state.lastShownId = anime.esEjemplo ? null : anime.id;
     state.expandedSynopsis = false;
 
     const primaryTitle = anime.titleEnglish || anime.title;
@@ -700,9 +713,18 @@
       shareCardBtn.textContent = 'Compartir PNG';
       shareCardBtn.disabled = false;
     }
-    // Prepara la ficha oculta antes de iniciar la línea de tiempo de revelación
-    animeCard.classList.remove('visible');
-    animeCard.classList.add('oculta');
+    if (animeExampleBadge) {
+      animeExampleBadge.classList.toggle('is-hidden', !anime.esEjemplo);
+    }
+
+    if (opciones.inmediato) {
+      animeCard.classList.remove('oculta');
+      animeCard.classList.add('visible');
+    } else {
+      // Prepara la ficha oculta antes de iniciar la línea de tiempo de revelación
+      animeCard.classList.remove('visible');
+      animeCard.classList.add('oculta');
+    }
     showStage('result');
   }
 
@@ -853,14 +875,11 @@
       state.animationFrameId = null;
     }
 
-    elemento.style.filter = '';
-
     const tamanoSegmento = 360 / WHEEL_SEGMENTS.length;
     let ultimoSegmento = Math.floor(anguloInicial / tamanoSegmento);
     let anguloAnterior = anguloInicial;
     let tiempoInicio = null;
     let ultimoTimestamp = null;
-    let ultimoBlur = 0;
 
     function cuadro(timestamp) {
       if (tiempoInicio === null) {
@@ -876,17 +895,6 @@
 
       elemento.style.transform = `rotate(${anguloActual}deg)`;
 
-      // Motion blur continuo proporcional a la velocidad (versión continua activa; corta < 0.25px en el último tercio para evitar repaints y mantener nitidez al frenar)
-      if (permitirEfectosVisuales && progreso < 1) {
-        const blurBruto = Math.min(velocidad * (16.67 / deltaMs) * 0.1, 3);
-        const blurAplicado = blurBruto >= 0.25 ? Number(blurBruto.toFixed(1)) : 0;
-
-        if (blurAplicado !== ultimoBlur) {
-          elemento.style.filter = blurAplicado > 0 ? `blur(${blurAplicado}px)` : '';
-          ultimoBlur = blurAplicado;
-        }
-      }
-
       // Detecta el cruce de cada segmento para disparar el tick del puntero
       const segmentoActual = Math.floor(anguloActual / tamanoSegmento);
       if (permitirEfectosVisuales && segmentoActual !== ultimoSegmento) {
@@ -900,9 +908,8 @@
       if (progreso < 1) {
         state.animationFrameId = window.requestAnimationFrame(cuadro);
       } else {
-        // Fija exactamente el ángulo ganador y limpia el filter explícitamente al terminar
+        // Fija exactamente el ángulo ganador al terminar
         elemento.style.transform = `rotate(${anguloFinal}deg)`;
-        elemento.style.filter = '';
         state.rotation = anguloFinal;
         state.animationFrameId = null;
         alFinalizar();
@@ -910,62 +917,6 @@
     }
 
     state.animationFrameId = window.requestAnimationFrame(cuadro);
-  }
-
-  // Elimina de inmediato cualquier pétalo pendiente de una revelación anterior
-  function limpiarPetalos() {
-    state.activePetals.forEach((petalo) => {
-      window.clearTimeout(petalo.timerId);
-      petalo.el.remove();
-    });
-    state.activePetals = [];
-  }
-
-  // Genera entre 8 y 12 pétalos de sakura al finalizar la secuencia de revelación
-  function lanzarPetalosSakura() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    limpiarPetalos();
-
-    const cantidad = 8 + Math.floor(Math.random() * 5);
-    for (let i = 0; i < cantidad; i++) {
-      const petaloEl = document.createElement('div');
-      petaloEl.className = 'sakura-petalo';
-      petaloEl.setAttribute('aria-hidden', 'true');
-
-      const ancho = 8 + Math.random() * 6;
-      const alto = 8 + Math.random() * 6;
-      const leftPct = 5 + Math.random() * 90;
-      const duracionS = 2 + Math.random() * 2;
-      const retrasoMs = Math.round(Math.random() * 600);
-      const opacidad = 0.6 + Math.random() * 0.3;
-      const color = TONOS_SAKURA[Math.floor(Math.random() * TONOS_SAKURA.length)];
-
-      petaloEl.style.width = `${ancho.toFixed(1)}px`;
-      petaloEl.style.height = `${alto.toFixed(1)}px`;
-      petaloEl.style.left = `${leftPct.toFixed(2)}%`;
-      petaloEl.style.background = color;
-      petaloEl.style.setProperty('--petalo-opacity', opacidad.toFixed(2));
-      petaloEl.style.animationDuration = `${duracionS.toFixed(2)}s`;
-      petaloEl.style.animationDelay = `${retrasoMs}ms`;
-
-      const registro = { el: petaloEl, timerId: 0 };
-
-      function eliminarPetalo() {
-        window.clearTimeout(registro.timerId);
-        petaloEl.remove();
-        state.activePetals = state.activePetals.filter((item) => item !== registro);
-      }
-
-      petaloEl.addEventListener('animationend', eliminarPetalo, { once: true });
-      registro.timerId = window.setTimeout(
-        eliminarPetalo,
-        Math.round(duracionS * 1000) + retrasoMs + 200
-      );
-
-      state.activePetals.push(registro);
-      document.body.appendChild(petaloEl);
-    }
   }
 
   // Cancela cualquier timer pendiente de una secuencia de revelación anterior
@@ -1003,6 +954,20 @@
     ].join('');
   }
 
+  // Acerca la ficha si quedó fuera de la pantalla tras el giro
+  function traerFichaALaVista() {
+    const rect = animeCard.getBoundingClientRect();
+    const fueraDeVista = rect.top > window.innerHeight - 120 || rect.bottom < 0;
+    if (fueraDeVista) {
+      animeCard.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
+        block: 'center',
+      });
+    }
+  }
+
   // Orquesta la secuencia coreografiada tras detenerse la ruleta (0ms -> 400ms -> 800ms -> 1400ms)
   function ejecutarSecuenciaRevelacion(indiceGanador, prefiereMovimientoReducido) {
     cancelarSecuenciaRevelacion();
@@ -1012,6 +977,7 @@
       const timerFade = window.setTimeout(() => {
         animeCard.classList.remove('oculta');
         animeCard.classList.add('visible');
+        traerFichaALaVista();
       }, 20);
 
       // t+240ms (<= 300ms): Fin de secuencia reducida y reactivación de botones
@@ -1044,6 +1010,7 @@
     const timerFicha = window.setTimeout(() => {
       animeCard.classList.remove('oculta');
       animeCard.classList.add('visible');
+      traerFichaALaVista();
     }, 800);
 
     // t+1400ms: Fin de la secuencia; inicia el desvanecimiento del brillo, se reactiva el botón y caen los pétalos
@@ -1055,7 +1022,6 @@
         glowLayer.classList.remove('is-active');
       }
       setSpinningUI(false);
-      lanzarPetalosSakura();
     }, 1400);
 
     // t+1820ms: Limpia el contenido de la capa al completar el fade-out
@@ -1076,7 +1042,6 @@
       navigateTo('ruleta');
     }
 
-    limpiarPetalos();
     cancelarSecuenciaRevelacion();
     state.confirmReset = false;
     updateResetUI();
@@ -1172,7 +1137,7 @@
     });
   }
 
-  [headerSpinBtn, wheelHubBtn, emptySpinBtn, retrySpinBtn, nextSpinBtn, spinFromFiltersBtn].forEach(
+  [wheelHubBtn, retrySpinBtn, nextSpinBtn, spinFromFiltersBtn].forEach(
     (btn) => {
       if (btn) btn.addEventListener('click', handleSpin);
     }
@@ -1734,5 +1699,5 @@
   updateActiveRulesSummary();
   renderWheel();
   renderWatchedHistory();
-  showStage('idle');
+  renderAnimeCard(EXAMPLE_ANIME, { inmediato: true });
 })();
