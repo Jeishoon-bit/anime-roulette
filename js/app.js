@@ -27,6 +27,37 @@
 
   const EXPLICIT_GENRES = new Set(['hentai', 'ecchi', 'erotica']);
 
+  // Nombres de género de AniList en español para mostrar en la ficha
+  const GENEROS_ES = {
+    Action: 'Acción',
+    Adventure: 'Aventura',
+    Comedy: 'Comedia',
+    Drama: 'Drama',
+    Ecchi: 'Ecchi',
+    Fantasy: 'Fantasía',
+    Horror: 'Terror',
+    'Mahou Shoujo': 'Chicas mágicas',
+    Mecha: 'Mecha',
+    Music: 'Música',
+    Mystery: 'Misterio',
+    Psychological: 'Psicológico',
+    Romance: 'Romance',
+    'Sci-Fi': 'Ciencia ficción',
+    'Slice of Life': 'Vida cotidiana',
+    Sports: 'Deportes',
+    Supernatural: 'Sobrenatural',
+    Thriller: 'Suspenso',
+  };
+
+  function traducirGenero(genre) {
+    return GENEROS_ES[genre] || genre;
+  }
+
+  function formatearEpisodios(total) {
+    if (!total) return 'Episodios por confirmar';
+    return total === 1 ? '1 episodio' : `${total} episodios`;
+  }
+
   const poolCache = new Map();
 
   const state = {
@@ -57,7 +88,6 @@
   const resetFiltersPageBtn = document.getElementById('reset-filters-page-btn');
   const spinFromFiltersBtn = document.getElementById('spin-from-filters-btn');
   const headerSpinBtn = document.getElementById('header-spin-btn');
-  const mainSpinBtn = document.getElementById('main-spin-btn');
   const wheelHubBtn = document.getElementById('wheel-hub-btn');
   const wheelHubText = document.getElementById('wheel-hub-text');
   const emptySpinBtn = document.getElementById('empty-spin-btn');
@@ -252,6 +282,8 @@
       const end = start + segmentAngle;
       const mid = start + segmentAngle / 2;
       const pos = polarToCartesian(160, 160, 101, mid);
+      // En la mitad izquierda la etiqueta se invierte para que siempre se lea
+      const labelRotation = mid > 90 && mid < 270 ? mid - 90 : mid + 90;
       const isHighlighted = state.genre === '' || state.genre === seg.genre;
       const fillColor = isHighlighted ? seg.color : mezclarColor(seg.color, '#FFF8EC', 0.68);
       const labelColor = isHighlighted ? seg.text : '#8A7358';
@@ -263,7 +295,7 @@
         `<path d="${describeArcWedge(160, 160, 146, 138, start, end)}" fill="${fillColor}" stroke="#442D1D" stroke-width="1.5" />`
       );
       parts.push(
-        `<text x="${pos.x}" y="${pos.y}" fill="${labelColor}" font-size="11.2" font-weight="700" letter-spacing="0.02em" font-family="Fraunces, Georgia, serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid + 90}, ${pos.x}, ${pos.y})">${seg.label}</text>`
+        `<text x="${pos.x}" y="${pos.y}" fill="${labelColor}" font-size="11.2" font-weight="700" letter-spacing="0.02em" font-family="Fraunces, Georgia, serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${labelRotation}, ${pos.x}, ${pos.y})">${seg.label}</text>`
       );
     });
 
@@ -306,7 +338,6 @@
     state.isSpinning = spinning;
     [
       headerSpinBtn,
-      mainSpinBtn,
       wheelHubBtn,
       emptySpinBtn,
       retrySpinBtn,
@@ -323,7 +354,6 @@
     genreButtonsContainer.querySelectorAll('button').forEach((btn) => {
       btn.disabled = spinning;
     });
-    mainSpinBtn.textContent = spinning ? 'Girando ruleta…' : 'Girar / Recomendar Anime';
     headerSpinBtn.textContent = spinning ? 'Girando…' : 'Girar ruleta';
     wheelHubText.textContent = spinning ? 'Girando' : 'Girar';
   }
@@ -633,9 +663,7 @@
         pozoPopularityNote.classList.add('is-hidden');
       }
     }
-    animeEpisodes.textContent = anime.episodes
-      ? `${anime.episodes} episodios`
-      : 'Episodios por confirmar';
+    animeEpisodes.textContent = formatearEpisodios(anime.episodes);
     animeStatus.textContent = translateStatus(anime.status);
 
     if (anime.year) {
@@ -657,7 +685,7 @@
       posterFallback.classList.remove('is-hidden');
     }
 
-    animeGenres.textContent = (anime.genres || []).join(' / ');
+    animeGenres.textContent = (anime.genres || []).map(traducirGenero).join(' / ');
 
     animeSynopsis.dataset.fullText = anime.synopsis;
     renderSynopsis(anime.synopsis);
@@ -966,11 +994,12 @@
     const mid = start + segmentAngle / 2;
     const pos = polarToCartesian(160, 160, 102, mid);
     const wedgePath = describeArcWedge(160, 160, 146, 48, start, end);
+    const labelRotation = mid > 90 && mid < 270 ? mid - 90 : mid + 90;
 
     glowLayer.innerHTML = [
       `<path d="${wedgePath}" fill="none" stroke="#C88A4A" stroke-width="7" stroke-linejoin="round" />`,
       `<path d="${wedgePath}" fill="#F2D8AF" fill-opacity="0.55" stroke="#442D1D" stroke-width="2.5" stroke-linejoin="round" />`,
-      `<text x="${pos.x}" y="${pos.y}" fill="#442D1D" font-size="11" font-weight="800" font-family="Fraunces, Georgia, serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid + 90}, ${pos.x}, ${pos.y})">${seg.label}</text>`,
+      `<text x="${pos.x}" y="${pos.y}" fill="#442D1D" font-size="11" font-weight="800" font-family="Fraunces, Georgia, serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${labelRotation}, ${pos.x}, ${pos.y})">${seg.label}</text>`,
     ].join('');
   }
 
@@ -1143,7 +1172,7 @@
     });
   }
 
-  [headerSpinBtn, mainSpinBtn, wheelHubBtn, emptySpinBtn, retrySpinBtn, nextSpinBtn, spinFromFiltersBtn].forEach(
+  [headerSpinBtn, wheelHubBtn, emptySpinBtn, retrySpinBtn, nextSpinBtn, spinFromFiltersBtn].forEach(
     (btn) => {
       if (btn) btn.addEventListener('click', handleSpin);
     }
@@ -1519,7 +1548,7 @@
 
     let cursorY = 825;
     const metaParts = [
-      anime.episodes ? `${anime.episodes} episodios` : 'Episodios N/D',
+      anime.episodes ? formatearEpisodios(anime.episodes) : 'Episodios N/D',
       translateStatus(anime.status),
     ];
     if (anime.year) metaParts.push(String(anime.year));
@@ -1556,7 +1585,7 @@
       cursorY += 10;
     }
 
-    const genresToShow = (anime.genres || []).slice(0, 4);
+    const genresToShow = (anime.genres || []).slice(0, 4).map(traducirGenero);
     if (genresToShow.length > 0) {
       let tagX = 110;
       const tagY = cursorY + 8;

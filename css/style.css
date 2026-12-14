@@ -164,7 +164,7 @@ select {
 .mobile-page-tabs {
   display: none;
   border-top: 1px solid rgba(68, 45, 29, 0.16);
-  background-color: rgba(247, 243, 234, 0.96);
+  background-color: var(--bg-card);
   padding: 8px 12px;
   gap: 8px;
   justify-content: center;
@@ -747,15 +747,15 @@ select {
 
 /* Result Stage */
 .result-stage {
-  min-height: 420px;
+  min-height: 300px;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
 .state-box {
-  min-height: 420px;
-  padding: 40px 28px;
+  min-height: 300px;
+  padding: 32px 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -919,7 +919,8 @@ select {
 
 .anime-poster-frame {
   width: 100%;
-  min-height: 340px;
+  aspect-ratio: 2 / 3;
+  max-height: 360px;
   border-radius: 10px;
   overflow: hidden;
   background-color: #f6e0b8;
@@ -1263,6 +1264,153 @@ select {
   text-decoration: underline;
 }
 
+/* Botón de donación Ko-fi */
+.kofi-fab {
+  position: relative;
+  align-self: flex-start;
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px 10px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--ink);
+  background: linear-gradient(135deg, #f6e0b8 0%, #e2b877 55%, #c88a4a 100%);
+  box-shadow: 4px 4px 0 var(--ink), 0 10px 26px rgba(68, 45, 29, 0.28);
+  color: var(--ink);
+  overflow: hidden;
+  transform: rotate(-1.5deg);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+}
+
+.kofi-fab::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 248, 236, 0.75), transparent);
+  transform: skewX(-18deg);
+  animation: kofiBrillo 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.kofi-fab:hover,
+.kofi-fab:focus-visible {
+  transform: rotate(0deg) translateY(-3px);
+  box-shadow: 6px 8px 0 var(--ink), 0 14px 30px rgba(68, 45, 29, 0.32);
+  color: var(--ink-deep);
+}
+
+.kofi-fab:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.kofi-fab:focus-visible {
+  outline: 3px solid var(--ink-deep);
+  outline-offset: 3px;
+}
+
+.kofi-fab-icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: var(--bg-card);
+  border: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-red);
+}
+
+.kofi-fab-heart {
+  position: absolute;
+  top: -8px;
+  right: -7px;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: #8a4a22;
+  animation: kofiLatido 2.2s ease-in-out infinite;
+}
+
+.kofi-fab-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-align: left;
+  line-height: 1.2;
+}
+
+.kofi-fab-title {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.kofi-fab-sub {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+@keyframes kofiBrillo {
+  0%,
+  55% {
+    left: -60%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+
+@keyframes kofiLatido {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.22);
+  }
+}
+
+@media (max-width: 480px) {
+  .kofi-fab {
+    gap: 9px;
+    padding: 8px 14px 8px 9px;
+  }
+
+  .kofi-fab-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .kofi-fab-title {
+    font-size: 0.85rem;
+  }
+
+  .kofi-fab-sub {
+    font-size: 0.58rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kofi-fab,
+  .kofi-fab::after,
+  .kofi-fab-heart {
+    animation: none;
+    transition: none;
+  }
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1024px) {
   .workspace-grid {
@@ -1278,6 +1426,10 @@ select {
   }
 
   .eyebrow {
+    align-self: center;
+  }
+
+  .kofi-fab {
     align-self: center;
   }
 
@@ -1324,9 +1476,8 @@ select {
 
   .anime-poster-frame {
     margin: 0 auto;
-    max-width: 245px;
-    min-height: 310px;
-    max-height: 350px;
+    max-width: 240px;
+    max-height: 360px;
   }
 
   .anime-info-col {

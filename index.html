@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FCECCF" />
     <title>AniRuleta — Ruleta Indie de Recomendaciones de Anime</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="apple-touch-icon" href="favicon.svg" />
@@ -55,7 +56,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/style.css" />
@@ -105,8 +106,39 @@
           <p class="eyebrow">Ruleta indie · 100% SFW</p>
           <h1 id="titulo-ruleta">Ruleta de Recomendaciones de Anime</h1>
           <p class="hero-subtitle">
-            Un espacio enfocado para descubrir tu próxima serie sin ruido visual. Ajusta tus reglas en Filtros o gira directo.
+            Elige tus reglas en Filtros o gira directo. En segundos tienes una serie nueva.
           </p>
+
+          <a
+            class="kofi-fab"
+            href="https://ko-fi.com/imjeishon"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Invítame un café en Ko-fi (se abre en una pestaña nueva)"
+          >
+            <span class="kofi-fab-icon" aria-hidden="true">
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4.5 9.5h11v4.7a4.8 4.8 0 0 1-4.8 4.8H9.3a4.8 4.8 0 0 1-4.8-4.8V9.5Z" />
+                <path d="M15.5 10.4h1.9a2.6 2.6 0 0 1 0 5.2h-1.9" />
+                <path d="M7.4 3.6c.7.8.7 1.7 0 2.5" />
+                <path d="M11.6 3.6c.7.8.7 1.7 0 2.5" />
+              </svg>
+              <span class="kofi-fab-heart">♥</span>
+            </span>
+            <span class="kofi-fab-text">
+              <span class="kofi-fab-title">Invítame un café</span>
+              <span class="kofi-fab-sub">Apoya AniRuleta en Ko-fi</span>
+            </span>
+          </a>
         </div>
 
         <div class="workspace-grid" aria-label="Ruleta y ficha de resultado">
@@ -150,27 +182,6 @@
                   <span id="wheel-hub-text" class="wheel-hub-text">Girar</span>
                 </button>
               </div>
-
-              <button type="button" id="main-spin-btn" class="btn btn-primary btn-full">
-                Girar / Recomendar Anime
-              </button>
-            </div>
-
-            <div class="active-rules-box">
-              <div class="active-rules-head">
-                <span class="active-rules-title">Reglas activas</span>
-                <button
-                  type="button"
-                  id="goto-filters-btn"
-                  class="text-link-btn"
-                  data-page-link="filtros"
-                >
-                  Editar filtros →
-                </button>
-              </div>
-              <p id="active-rules-summary" class="active-rules-summary">
-                Todos los géneros · +7.5 Muy buena · 0 excluidos
-              </p>
             </div>
           </aside>
 
@@ -450,29 +461,29 @@
           </div>
 
           <div class="stamps-tray">
-            <span class="stamps-label">Sellos 88×31 de este rincón:</span>
+            <span class="stamps-label">Sellos de este rincón:</span>
             <div class="stamps-row">
-              <svg width="88" height="31" viewBox="0 0 88 31" shape-rendering="crispEdges" role="img" aria-label="Sello AniRuleta 100% SFW">
-                <rect width="88" height="31" fill="#442d1d" />
-                <rect x="2" y="2" width="84" height="27" fill="#fceccf" />
-                <rect x="2" y="2" width="26" height="27" fill="#a3632f" />
-                <text x="15" y="19" fill="#fceccf" font-size="9" font-weight="700" font-family="monospace" text-anchor="middle">SFW</text>
-                <text x="57" y="19" fill="#442d1d" font-size="9" font-weight="700" font-family="monospace" text-anchor="middle">ANIRULETA</text>
+              <svg width="132" height="46" viewBox="0 0 132 46" role="img" aria-label="Sello AniRuleta 100% SFW">
+                <rect width="132" height="46" fill="#442d1d" />
+                <rect x="2" y="2" width="128" height="42" fill="#fceccf" />
+                <rect x="2" y="2" width="40" height="42" fill="#a3632f" />
+                <text x="22" y="29" fill="#fceccf" font-size="12" font-weight="700" font-family="monospace" text-anchor="middle">SFW</text>
+                <text x="85" y="29" fill="#442d1d" font-size="13" font-weight="700" font-family="monospace" text-anchor="middle">ANIRULETA</text>
               </svg>
 
-              <svg width="88" height="31" viewBox="0 0 88 31" shape-rendering="crispEdges" role="img" aria-label="Sello Small Web">
-                <rect width="88" height="31" fill="#442d1d" />
-                <rect x="2" y="2" width="84" height="27" fill="#f6e0b8" />
-                <rect x="2" y="2" width="84" height="10" fill="#a3632f" />
-                <text x="44" y="10" fill="#fceccf" font-size="7" font-weight="700" font-family="monospace" text-anchor="middle">INDIE WEB</text>
-                <text x="44" y="24" fill="#442d1d" font-size="9" font-weight="700" font-family="monospace" text-anchor="middle">SMALL WEB</text>
+              <svg width="132" height="46" viewBox="0 0 132 46" role="img" aria-label="Sello Indie Web">
+                <rect width="132" height="46" fill="#442d1d" />
+                <rect x="2" y="2" width="128" height="42" fill="#f6e0b8" />
+                <rect x="2" y="2" width="128" height="15" fill="#a3632f" />
+                <text x="66" y="14" fill="#fceccf" font-size="10" font-weight="700" font-family="monospace" text-anchor="middle">INDIE WEB</text>
+                <text x="66" y="34" fill="#442d1d" font-size="12" font-weight="700" font-family="monospace" text-anchor="middle">SMALL WEB</text>
               </svg>
 
-              <svg width="88" height="31" viewBox="0 0 88 31" shape-rendering="crispEdges" role="img" aria-label="Sello Sin Rastreo">
-                <rect width="88" height="31" fill="#442d1d" />
-                <rect x="2" y="2" width="84" height="27" fill="#f6e0b8" />
-                <text x="44" y="14" fill="#5f4229" font-size="8" font-weight="700" font-family="monospace" text-anchor="middle">SIN RASTREO</text>
-                <text x="44" y="25" fill="#442d1d" font-size="7" font-weight="700" font-family="monospace" text-anchor="middle">SOLO LOCAL</text>
+              <svg width="132" height="46" viewBox="0 0 132 46" role="img" aria-label="Sello Sin Rastreo">
+                <rect width="132" height="46" fill="#442d1d" />
+                <rect x="2" y="2" width="128" height="42" fill="#f6e0b8" />
+                <text x="66" y="21" fill="#442d1d" font-size="12" font-weight="700" font-family="monospace" text-anchor="middle">SIN RASTREO</text>
+                <text x="66" y="35" fill="#5f4229" font-size="10" font-weight="700" font-family="monospace" text-anchor="middle">SOLO LOCAL</text>
               </svg>
             </div>
           </div>
@@ -482,8 +493,8 @@
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>AniRuleta · Ruleta Indie de Anime · 100% SFW</span>
-        <span>Catálogo en vivo con enlaces directos a MyAnimeList</span>
+        <span>AniRuleta · Ruleta indie de anime · 100% SFW</span>
+        <span>Catálogo en vivo de AniList · Fichas en MyAnimeList</span>
       </div>
     </footer>
 
